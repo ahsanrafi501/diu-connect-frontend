@@ -11,3 +11,5 @@ playwright-report/
 *.tsbuildinfo
 *.log
 .DS_Store
+
+next-env.d.ts
