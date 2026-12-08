@@ -26,8 +26,10 @@ Server Components can read the backend directly. Browser requests go through
 changes use the session cookie and the backend's CSRF token. API responses are
 kept out of shared caches.
 
-Open `/login` to sign in with an existing verified DIU account. The account page
-at `/dashboard` requires a valid backend session and supports signing out.
+Open `/register` to request a verification code, then enter the code from your
+DIU inbox in the same tab. With the backend's local Compose setup, use Mailpit
+at `http://localhost:8025` to read the message. Open `/login` to sign in after
+verification. The `/dashboard` page requires a valid session and supports signing out.
 
 ## Verify
 

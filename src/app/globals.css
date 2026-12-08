@@ -118,6 +118,18 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
+.auth-alternative {
+  margin-top: 1.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.auth-alternative a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .account-details {
   margin-block: 1.25rem;
   overflow-wrap: anywhere;
