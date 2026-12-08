@@ -34,6 +34,8 @@ out of every DIU Connect website session on your account.
 
 Open **My profile** to create or edit your profile, choose skills and interests,
 and set its visibility. Run the backend seed to populate the skills and interests lists.
+Open **Academic affiliations** from your profile to submit your DIU role and
+see the review decision.
 
 ## Verify
 
