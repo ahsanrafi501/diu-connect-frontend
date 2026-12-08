@@ -37,6 +37,10 @@ and set its visibility. Run the backend seed to populate the skills and interest
 Open **Academic affiliations** from your profile to submit your DIU role and
 see the review decision.
 
+Use **People** to search member profiles by name, skill or interest. The
+directory requires a complete profile and an approved affiliation, and shows
+profiles according to their visibility settings.
+
 ## Verify
 
 ```sh

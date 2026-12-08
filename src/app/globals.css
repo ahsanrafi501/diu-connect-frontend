@@ -248,6 +248,72 @@ a:focus-visible {
   background: var(--card);
 }
 
+.directory-panel {
+  max-width: 54rem;
+}
+
+.directory-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.directory-input {
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding-inline: 0.65rem;
+  border: 1px solid var(--input);
+  border-radius: 0.5rem;
+}
+
+.directory-submit {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.directory-submit:hover {
+  filter: brightness(0.9);
+}
+
+.directory-submit:focus-visible,
+.directory-input:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.directory-results {
+  display: grid;
+  margin-top: 1rem;
+}
+
+.directory-results > li,
+.directory-detail-section {
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.directory-detail-section h2 {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.directory-tag {
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 580px) {
   .member-header-content {
     grid-template-columns: 1fr auto;
@@ -263,6 +329,7 @@ a:focus-visible {
     grid-row: 2;
     grid-column: 1 / -1;
     justify-content: flex-start;
+    flex-wrap: wrap;
     padding-bottom: 0.5rem;
   }
 
