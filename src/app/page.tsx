@@ -1,12 +1,16 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Brand } from '@/components/shell/brand';
 
 export default function Home() {
   return (
     <>
       <header className="site-header">
-        <div className="page-width">
+        <div className="page-width header-content">
           <Brand />
+          <Link className="site-link" href="/login">
+            Sign in
+          </Link>
         </div>
       </header>
       <main className="public-home page-width" id="main-content" tabIndex={-1}>

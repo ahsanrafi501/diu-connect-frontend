@@ -12,6 +12,8 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
   --color-ring: var(--ring);
 }
 
@@ -19,11 +21,13 @@
   --background: #f6f7f9;
   --foreground: #152536;
   --card: #fff;
-  --primary: #087d77;
+  --primary: #086862;
   --primary-foreground: #fff;
   --muted: #eff2f5;
   --muted-foreground: #4b5f70;
   --border: #dce3e9;
+  --input: #75899a;
+  --destructive: #9f2634;
   --ring: #087d77;
 }
 
@@ -63,6 +67,66 @@ a:focus-visible {
   padding-block: 0.85rem;
   border-bottom: 1px solid var(--border);
   background: var(--card);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.site-link {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.site-link:hover {
+  text-decoration: underline;
+}
+
+.auth-main {
+  padding-block: clamp(2rem, 7vw, 5.5rem);
+}
+
+.auth-card {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.auth-card h1 {
+  margin-bottom: 0.55rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.auth-description {
+  margin-bottom: 1.65rem;
+  color: var(--muted-foreground);
+}
+
+.form-error {
+  color: var(--destructive);
+  font-size: 0.9rem;
+}
+
+.account-details {
+  margin-block: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.account-details dt {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .brand {
