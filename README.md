@@ -41,6 +41,9 @@ Use **People** to search member profiles by name, skill or interest. The
 directory requires a complete profile and an approved affiliation, and shows
 profiles according to their visibility settings.
 
+Request a connection from another member’s profile. Open **Connections** to
+accept or decline incoming requests, cancel sent requests, or remove a connection.
+
 ## Verify
 
 ```sh

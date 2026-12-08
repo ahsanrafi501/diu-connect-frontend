@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { RequestConnection } from '@/components/features/connection-actions';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
 import type { AffiliationSummary, Profile } from '@/lib/types';
@@ -51,10 +52,12 @@ export default async function Member({ params }: PageProps<'/members/[id]'>) {
                 Portfolio
               </a>
             )}
-            {profile.accountId === session.account.id && (
+            {profile.accountId === session.account.id ? (
               <Link className="site-link block" href="/profile">
                 Edit my profile
               </Link>
+            ) : (
+              <RequestConnection recipientId={profile.accountId} />
             )}
           </header>
           {profile.bio && (
