@@ -15,6 +15,17 @@ npm run dev
 
 Open `http://localhost:3000`. The public home page runs with no backend configuration.
 
+## Connect the backend
+
+Copy `.env.example` to `.env.local` and start the Express API. `BACKEND_URL` is
+the server-only API origin. Set `FRONTEND_ORIGIN` to the exact address you open
+in the browser and use the same value for `APP_ORIGIN` in the backend.
+
+Server Components can read the backend directly. Browser requests go through
+`/api/backend`, which limits the routes and methods it forwards. Authenticated
+changes use the session cookie and the backend's CSRF token. API responses are
+kept out of shared caches.
+
 ## Verify
 
 ```sh
