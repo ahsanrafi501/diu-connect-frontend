@@ -1,0 +1,30 @@
+'use client';
+
+import { Home, Settings } from 'lucide-react';
+import Link from 'next/link';
+import { useSelectedLayoutSegment } from 'next/navigation';
+
+const links = [
+  { segment: 'dashboard', label: 'Home', Icon: Home },
+  { segment: 'settings', label: 'Settings', Icon: Settings },
+] as const;
+
+export function MemberNav() {
+  const current = useSelectedLayoutSegment();
+
+  return (
+    <nav aria-label="Member navigation" className="member-nav">
+      {links.map(({ segment, label, Icon }) => (
+        <Link
+          aria-current={current === segment ? 'page' : undefined}
+          href={`/${segment}`}
+          key={segment}
+          prefetch={false}
+        >
+          <Icon aria-hidden="true" className="size-4" />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

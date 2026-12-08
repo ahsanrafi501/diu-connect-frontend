@@ -29,7 +29,8 @@ kept out of shared caches.
 Open `/register` to request a verification code, then enter the code from your
 DIU inbox in the same tab. With the backend's local Compose setup, use Mailpit
 at `http://localhost:8025` to read the message. Open `/login` to sign in after
-verification. The `/dashboard` page requires a valid session and supports signing out.
+verification. The member area requires a valid session. Use Settings to sign
+out of every DIU Connect website session on your account.
 
 ## Verify
 
