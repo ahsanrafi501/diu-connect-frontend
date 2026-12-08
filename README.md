@@ -32,6 +32,9 @@ at `http://localhost:8025` to read the message. Open `/login` to sign in after
 verification. The member area requires a valid session. Use Settings to sign
 out of every DIU Connect website session on your account.
 
+Open **My profile** to create or edit your profile, choose skills and interests,
+and set its visibility. Run the backend seed to populate the skills and interests lists.
+
 ## Verify
 
 ```sh

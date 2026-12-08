@@ -1,11 +1,12 @@
 'use client';
 
-import { Home, Settings } from 'lucide-react';
+import { Home, Settings, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useSelectedLayoutSegment } from 'next/navigation';
 
 const links = [
   { segment: 'dashboard', label: 'Home', Icon: Home },
+  { segment: 'profile', label: 'My profile', Icon: UserRound },
   { segment: 'settings', label: 'Settings', Icon: Settings },
 ] as const;
 
