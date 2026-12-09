@@ -19,7 +19,11 @@ export function MemberNav() {
     <nav aria-label="Member navigation" className="member-nav">
       {links.map(({ segment, label, Icon }) => (
         <Link
-          aria-current={current === segment ? 'page' : undefined}
+          aria-current={
+            current === segment || (current === 'conversations' && segment === 'connections')
+              ? 'page'
+              : undefined
+          }
           href={`/${segment}`}
           key={segment}
           prefetch={false}

@@ -43,6 +43,7 @@ profiles according to their visibility settings.
 
 Request a connection from another member’s profile. Open **Connections** to
 accept or decline incoming requests, cancel sent requests, or remove a connection.
+Accepted connections can exchange direct messages from the **Connections** page.
 
 ## Verify
 

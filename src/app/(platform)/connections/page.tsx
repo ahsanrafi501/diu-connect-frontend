@@ -69,9 +69,24 @@ export default async function Connections({ searchParams }: PageProps<'/connecti
                         {status}
                       </p>
                     </div>
-                    {(pending || connection.status === 'ACCEPTED') && (
-                      <ManageConnection id={connection.id} incoming={incoming} pending={pending} />
-                    )}
+                    <div className="flex flex-wrap items-center gap-3">
+                      {connection.status === 'ACCEPTED' && connection.conversation && (
+                        <Link
+                          className="site-link"
+                          href={'/conversations/' + connection.conversation.id}
+                          prefetch={false}
+                        >
+                          Message
+                        </Link>
+                      )}
+                      {(pending || connection.status === 'ACCEPTED') && (
+                        <ManageConnection
+                          id={connection.id}
+                          incoming={incoming}
+                          pending={pending}
+                        />
+                      )}
+                    </div>
                   </li>
                 );
               })}
