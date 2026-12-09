@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError, apiGet, apiMutation } from '@/lib/client-api';
 import type { Message } from '@/lib/types';
+import { ReportForm } from './report-form';
 
 const messageTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Dhaka',
@@ -82,6 +83,7 @@ export function Conversation({
               <time className="text-xs text-muted-foreground" dateTime={message.createdAt}>
                 {messageTime.format(new Date(message.createdAt))}
               </time>
+              {!mine && <ReportForm id={message.id} kind="message" />}
             </article>
           );
         })}

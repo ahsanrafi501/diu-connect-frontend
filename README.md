@@ -56,6 +56,9 @@ links, and bookmark listings in **Saved opportunities**.
 Approved alumni and faculty can publish with **New opportunity**. Authors can
 edit details or close recruitment from their listing.
 
+Members can report profiles, projects, opportunities, and incoming messages.
+Authorized moderators can review reports and affiliation requests in **Moderation**.
+
 ## Verify
 
 ```sh

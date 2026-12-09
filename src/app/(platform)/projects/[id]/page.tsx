@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { CloseListing } from '@/components/features/close-listing';
+import { ReportForm } from '@/components/features/report-form';
 import { ApplyForRole } from '@/components/features/project-application-actions';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
@@ -111,6 +112,7 @@ export default async function ProjectDetails({ params }: PageProps<'/projects/[i
           })}
         </ul>
       </section>
+      {project.ownerId !== account.id && <ReportForm id={id} kind="project" />}
     </article>
   );
 }

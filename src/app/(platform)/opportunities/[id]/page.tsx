@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { CloseListing } from '@/components/features/close-listing';
+import { ReportForm } from '@/components/features/report-form';
 import { SaveOpportunity } from '@/components/features/save-opportunity';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { canPublishOpportunity } from '@/lib/opportunity-publisher';
@@ -122,6 +123,7 @@ export default async function OpportunityDetails({ params }: PageProps<'/opportu
           </ul>
         </section>
       )}
+      {listing.authorId !== account.id && <ReportForm id={id} kind="opportunity" />}
     </article>
   );
 }

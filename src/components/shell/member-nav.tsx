@@ -4,6 +4,7 @@ import {
   BriefcaseBusiness,
   FolderKanban,
   Home,
+  ShieldCheck,
   Settings,
   UserRound,
   UserRoundPlus,
@@ -22,12 +23,15 @@ const links = [
   { segment: 'settings', label: 'Settings', Icon: Settings },
 ] as const;
 
-export function MemberNav() {
+export function MemberNav({ moderator }: { moderator: boolean }) {
   const current = useSelectedLayoutSegment();
+  const visibleLinks = moderator
+    ? [...links, { segment: 'moderation', label: 'Moderation', Icon: ShieldCheck }]
+    : links;
 
   return (
     <nav aria-label="Member navigation" className="member-nav">
-      {links.map(({ segment, label, Icon }) => (
+      {visibleLinks.map(({ segment, label, Icon }) => (
         <Link
           aria-current={
             current === segment ||

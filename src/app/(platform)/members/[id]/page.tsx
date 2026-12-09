@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { RequestConnection } from '@/components/features/connection-actions';
+import { ReportForm } from '@/components/features/report-form';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
 import type { AffiliationSummary, Profile } from '@/lib/types';
@@ -110,6 +111,7 @@ export default async function Member({ params }: PageProps<'/members/[id]'>) {
           <DirectoryAccess />
         </>
       )}
+      {profile && profile.accountId !== session.account.id && <ReportForm id={id} kind="profile" />}
     </article>
   );
 }
