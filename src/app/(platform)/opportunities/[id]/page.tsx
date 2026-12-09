@@ -2,16 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { CloseListing } from '@/components/features/close-listing';
 import { SaveOpportunity } from '@/components/features/save-opportunity';
 import { DirectoryAccess } from '@/components/server/directory-access';
+import { canPublishOpportunity } from '@/lib/opportunity-publisher';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
-import type { Opportunity, SavedOpportunity } from '@/lib/types';
+import type { Opportunity, Profile, SavedOpportunity } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'Opportunity details' };
 const dateLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'Asia/Dhaka' });
 
 export default async function OpportunityDetails({ params }: PageProps<'/opportunities/[id]'>) {
-  const [, { id }] = await Promise.all([requireSession(), params]);
+  const [{ account }, { id }] = await Promise.all([requireSession(), params]);
   if (!z.uuid().safeParse(id).success) notFound();
 
   let listing: Opportunity;
@@ -33,11 +35,12 @@ export default async function OpportunityDetails({ params }: PageProps<'/opportu
   // This dynamic Server Component evaluates the deadline for the current request.
   // eslint-disable-next-line react-hooks/purity
   const open = listing.status === 'OPEN' && (!deadline || deadline.getTime() > Date.now());
-  const saved =
-    open &&
-    (await apiGet<SavedOpportunity[]>('/opportunities/saved')).some(
-      ({ opportunity }) => opportunity.id === id,
-    );
+  const managesListing = listing.authorId === account.id && listing.status === 'OPEN';
+  const [savedListings, profile] = await Promise.all([
+    open ? apiGet<SavedOpportunity[]>('/opportunities/saved') : [],
+    managesListing ? apiGet<Profile | null>('/profiles/me') : null,
+  ]);
+  const saved = savedListings.some(({ opportunity }) => opportunity.id === id);
   const applicationUrl =
     open && listing.applicationUrl && /^https?:\/\//i.test(listing.applicationUrl)
       ? listing.applicationUrl
@@ -91,6 +94,12 @@ export default async function OpportunityDetails({ params }: PageProps<'/opportu
             </a>
           )}
           {open && <SaveOpportunity id={id} initialSaved={saved} />}
+          {managesListing && canPublishOpportunity(profile) && (
+            <Link className="site-link" href={'/opportunities/' + id + '/edit'}>
+              Edit opportunity
+            </Link>
+          )}
+          {managesListing && <CloseListing id={id} kind="opportunity" />}
         </div>
       </header>
       <section className="directory-detail-section">

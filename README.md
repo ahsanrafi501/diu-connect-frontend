@@ -53,6 +53,8 @@ submission. Project owners can accept or decline incoming applications there.
 
 Browse **Opportunities** by keyword or skill, follow available application
 links, and bookmark listings in **Saved opportunities**.
+Approved alumni and faculty can publish with **New opportunity**. Authors can
+edit details or close recruitment from their listing.
 
 ## Verify
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { CloseProject } from '@/components/features/close-project';
+import { CloseListing } from '@/components/features/close-listing';
 import { ApplyForRole } from '@/components/features/project-application-actions';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
@@ -75,7 +75,7 @@ export default async function ProjectDetails({ params }: PageProps<'/projects/[i
           <Link className="site-link" href={'/projects/' + id + '/edit'}>
             Edit project
           </Link>
-          <CloseProject id={id} />
+          <CloseListing id={id} kind="project" />
         </div>
       )}
       <section className="directory-detail-section">

@@ -52,6 +52,9 @@ export default async function Opportunities({ searchParams }: PageProps<'/opport
             >
               Saved opportunities
             </Link>
+            <Link className="site-link" href="/opportunities/new">
+              New opportunity
+            </Link>
           </nav>
           {!saved && <ListSearch path="/opportunities" q={q} label="Opportunity or skill" />}
           {listings.length === 0 ? (
