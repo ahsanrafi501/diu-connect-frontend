@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { CloseProject } from '@/components/features/close-project';
+import { ApplyForRole } from '@/components/features/project-application-actions';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
 import type { Project } from '@/lib/types';
@@ -101,6 +102,9 @@ export default async function ProjectDetails({ params }: PageProps<'/projects/[i
                       </li>
                     ))}
                   </ul>
+                )}
+                {open && places > 0 && project.ownerId !== account.id && (
+                  <ApplyForRole roleId={role.id} />
                 )}
               </li>
             );

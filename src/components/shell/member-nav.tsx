@@ -21,7 +21,9 @@ export function MemberNav() {
       {links.map(({ segment, label, Icon }) => (
         <Link
           aria-current={
-            current === segment || (current === 'conversations' && segment === 'connections')
+            current === segment ||
+            (current === 'conversations' && segment === 'connections') ||
+            (current === 'applications' && segment === 'projects')
               ? 'page'
               : undefined
           }

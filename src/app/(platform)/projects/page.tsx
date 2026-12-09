@@ -49,6 +49,9 @@ export default async function Projects({ searchParams }: PageProps<'/projects'>)
             <Link className="site-link" href="/projects/new">
               New project
             </Link>
+            <Link className="site-link" href="/applications">
+              Applications
+            </Link>
           </nav>
           {!mine && <ListSearch path="/projects" q={q} label="Project, role or skill" />}
           {projects.length ? (
