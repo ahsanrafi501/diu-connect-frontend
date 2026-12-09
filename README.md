@@ -51,6 +51,9 @@ Use **New project** to post roles and **My projects** to find, edit or close you
 Apply from an open role and use **Applications** to track or withdraw a
 submission. Project owners can accept or decline incoming applications there.
 
+Browse **Opportunities** by keyword or skill, follow available application
+links, and bookmark listings in **Saved opportunities**.
+
 ## Verify
 
 ```sh
