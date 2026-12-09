@@ -15,9 +15,12 @@ export const metadata: Metadata = { title: 'Projects' };
 export default async function Projects({ searchParams }: PageProps<'/projects'>) {
   const [, query] = await Promise.all([requireSession(), searchParams]);
   const { q, page } = readListQuery(query);
+  const mine = query.view === 'mine';
   let projects: Project[] | null;
   try {
-    projects = await apiGet<Project[]>('/projects?' + listQuery(q, page) + '&limit=20');
+    projects = await apiGet<Project[]>(
+      mine ? '/projects/mine' : '/projects?' + listQuery(q, page) + '&limit=20',
+    );
   } catch (error) {
     if (!(error instanceof ApiError) || error.code !== 'VERIFICATION_REQUIRED') throw error;
     projects = null;
@@ -32,7 +35,22 @@ export default async function Projects({ searchParams }: PageProps<'/projects'>)
         <DirectoryAccess message="Complete your profile and get an academic affiliation approved to browse projects." />
       ) : (
         <>
-          <ListSearch path="/projects" q={q} label="Project, role or skill" />
+          <nav aria-label="Project views" className="mb-5 flex flex-wrap gap-4">
+            <Link aria-current={!mine ? 'page' : undefined} className="site-link" href="/projects">
+              Browse projects
+            </Link>
+            <Link
+              aria-current={mine ? 'page' : undefined}
+              className="site-link"
+              href="/projects?view=mine"
+            >
+              My projects
+            </Link>
+            <Link className="site-link" href="/projects/new">
+              New project
+            </Link>
+          </nav>
+          {!mine && <ListSearch path="/projects" q={q} label="Project, role or skill" />}
           {projects.length ? (
             <ul className="directory-results">
               {projects.map((project) => (
@@ -42,6 +60,7 @@ export default async function Projects({ searchParams }: PageProps<'/projects'>)
                       {project.title}
                     </Link>
                   </h2>
+                  {mine && <p className="text-sm capitalize">{project.status.toLowerCase()}</p>}
                   <p className="line-clamp-2 wrap-anywhere text-sm text-muted-foreground">
                     {project.description}
                   </p>
@@ -59,16 +78,22 @@ export default async function Projects({ searchParams }: PageProps<'/projects'>)
             </ul>
           ) : (
             <p className="mt-5 text-muted-foreground">
-              {q ? 'No open projects match your search.' : 'No open projects on this page.'}
+              {mine
+                ? 'You haven’t published a project yet.'
+                : q
+                  ? 'No open projects match your search.'
+                  : 'No open projects on this page.'}
             </p>
           )}
-          <ListPagination
-            path="/projects"
-            q={q}
-            page={page}
-            count={projects.length}
-            label="Project pages"
-          />
+          {!mine && (
+            <ListPagination
+              path="/projects"
+              q={q}
+              page={page}
+              count={projects.length}
+              label="Project pages"
+            />
+          )}
         </>
       )}
     </section>

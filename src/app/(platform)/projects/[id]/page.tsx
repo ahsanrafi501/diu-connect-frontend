@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { CloseProject } from '@/components/features/close-project';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
 import type { Project } from '@/lib/types';
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: 'Project details' };
 const dateLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'Asia/Dhaka' });
 
 export default async function ProjectDetails({ params }: PageProps<'/projects/[id]'>) {
-  const [, { id }] = await Promise.all([requireSession(), params]);
+  const [{ account }, { id }] = await Promise.all([requireSession(), params]);
   if (!z.uuid().safeParse(id).success) notFound();
 
   let project: Project;
@@ -68,6 +69,14 @@ export default async function ProjectDetails({ params }: PageProps<'/projects/[i
           )}
         </dl>
       </header>
+      {project.ownerId === account.id && project.status === 'OPEN' && (
+        <div className="flex flex-wrap items-start gap-4">
+          <Link className="site-link" href={'/projects/' + id + '/edit'}>
+            Edit project
+          </Link>
+          <CloseProject id={id} />
+        </div>
+      )}
       <section className="directory-detail-section">
         <h2>About the project</h2>
         <p className="wrap-anywhere whitespace-pre-wrap">{project.description}</p>

@@ -47,6 +47,7 @@ Accepted connections can exchange direct messages from the **Connections** page.
 
 Open **Projects** to search by title, role or skill and see the available places
 and expected weekly hours for each role.
+Use **New project** to post roles and **My projects** to find, edit or close your listings.
 
 ## Verify
 
