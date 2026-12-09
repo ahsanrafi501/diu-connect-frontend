@@ -1,12 +1,13 @@
 'use client';
 
-import { Home, Settings, UserRound, UserRoundPlus, UsersRound } from 'lucide-react';
+import { FolderKanban, Home, Settings, UserRound, UserRoundPlus, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { useSelectedLayoutSegment } from 'next/navigation';
 
 const links = [
   { segment: 'dashboard', label: 'Home', Icon: Home },
   { segment: 'members', label: 'People', Icon: UsersRound },
+  { segment: 'projects', label: 'Projects', Icon: FolderKanban },
   { segment: 'connections', label: 'Connections', Icon: UserRoundPlus },
   { segment: 'profile', label: 'My profile', Icon: UserRound },
   { segment: 'settings', label: 'Settings', Icon: Settings },

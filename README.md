@@ -45,6 +45,9 @@ Request a connection from another member’s profile. Open **Connections** to
 accept or decline incoming requests, cancel sent requests, or remove a connection.
 Accepted connections can exchange direct messages from the **Connections** page.
 
+Open **Projects** to search by title, role or skill and see the available places
+and expected weekly hours for each role.
+
 ## Verify
 
 ```sh

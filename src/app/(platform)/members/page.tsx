@@ -1,30 +1,24 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import {
+  listQuery,
+  ListPagination,
+  ListSearch,
+  readListQuery,
+} from '@/components/server/list-controls';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
 import type { Profile } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'People' };
 
-const pageSize = 20;
-const maxPage = 10_000;
-
-function directoryQuery(q: string, page: number) {
-  return new URLSearchParams({ q, page: String(page) }).toString();
-}
-
 export default async function Members({ searchParams }: PageProps<'/members'>) {
   const [, query] = await Promise.all([requireSession(), searchParams]);
-  const q = typeof query.q === 'string' ? query.q.trim().slice(0, 100) : '';
-  const requestedPage = typeof query.page === 'string' ? Number(query.page) : 1;
-  const page =
-    Number.isInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, maxPage) : 1;
+  const { q, page } = readListQuery(query);
 
   let members: Profile[] | null;
   try {
-    members = await apiGet<Profile[]>(
-      '/profiles?' + directoryQuery(q, page) + '&limit=' + pageSize,
-    );
+    members = await apiGet<Profile[]>('/profiles?' + listQuery(q, page) + '&limit=20');
   } catch (error) {
     if (!(error instanceof ApiError) || error.code !== 'VERIFICATION_REQUIRED') throw error;
     members = null;
@@ -39,24 +33,7 @@ export default async function Members({ searchParams }: PageProps<'/members'>) {
         <DirectoryAccess />
       ) : (
         <>
-          <form action="/members" className="directory-search" method="get" role="search">
-            <div className="min-w-0 flex-1 space-y-2">
-              <label className="block text-sm font-medium" htmlFor="member-search">
-                Name, skill or interest
-              </label>
-              <input
-                className="directory-input"
-                defaultValue={q}
-                id="member-search"
-                maxLength={100}
-                name="q"
-                type="search"
-              />
-            </div>
-            <button className="directory-submit" type="submit">
-              Search
-            </button>
-          </form>
+          <ListSearch path="/members" q={q} label="Name, skill or interest" />
           {members.length === 0 ? (
             <p className="mt-5 text-muted-foreground">
               {q ? 'No visible profiles match your search.' : 'No visible profiles on this page.'}
@@ -90,21 +67,13 @@ export default async function Members({ searchParams }: PageProps<'/members'>) {
               ))}
             </ul>
           )}
-          {(page > 1 || (members.length === pageSize && page < maxPage)) && (
-            <nav aria-label="Directory pages" className="mt-6 flex flex-wrap items-center gap-4">
-              {page > 1 && (
-                <Link className="site-link" href={'/members?' + directoryQuery(q, page - 1)}>
-                  Previous
-                </Link>
-              )}
-              <span className="text-sm text-muted-foreground">Page {page}</span>
-              {members.length === pageSize && page < maxPage && (
-                <Link className="site-link" href={'/members?' + directoryQuery(q, page + 1)}>
-                  Next
-                </Link>
-              )}
-            </nav>
-          )}
+          <ListPagination
+            path="/members"
+            q={q}
+            page={page}
+            count={members.length}
+            label="Directory pages"
+          />
         </>
       )}
     </section>
