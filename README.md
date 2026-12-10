@@ -59,6 +59,10 @@ edit details or close recruitment from their listing.
 Members can report profiles, projects, opportunities, and incoming messages.
 Authorized moderators can review reports and affiliation requests in **Moderation**.
 
+Open **Settings → Connected apps** to find the MCP endpoint and revoke app access.
+Set `NEXT_PUBLIC_MCP_URL` before building the frontend to publish an HTTPS
+endpoint, such as `https://api.example.edu/mcp`. MCP consent runs on the backend.
+
 ## Verify
 
 ```sh

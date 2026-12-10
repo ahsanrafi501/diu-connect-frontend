@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SignOutButton } from '@/components/features/sign-out-button';
 import { requireSession } from '@/lib/server-api';
 
@@ -18,6 +19,13 @@ export default async function Settings() {
         <h2 id="sessions-title">Sessions</h2>
         <p>End all active DIU Connect website sessions, including this one.</p>
         <SignOutButton allDevices />
+      </section>
+      <section aria-labelledby="apps-title" className="settings-section mt-5">
+        <h2 id="apps-title">Connected apps</h2>
+        <p>View the MCP endpoint and manage app access to your account.</p>
+        <Link className="site-link" href="/settings/connected-apps">
+          Manage connected apps
+        </Link>
       </section>
     </section>
   );
