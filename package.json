@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "demo": "node scripts/demo.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "format": "prettier --write src *.ts *.json eslint.config.mjs",
-    "format:check": "prettier --check src *.ts *.json eslint.config.mjs"
+    "format": "prettier --write src scripts *.ts *.json eslint.config.mjs",
+    "format:check": "prettier --check src scripts *.ts *.json eslint.config.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

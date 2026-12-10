@@ -66,6 +66,18 @@ endpoint, such as `https://api.example.edu/mcp`. MCP consent runs on the backend
 **Home** shows recent projects and opportunities in one feed, with filters
 for each type and links to discover people in the DIU network.
 
+## Run the local demo
+
+Install dependencies in both repositories, then run `npm run demo` from the
+frontend. The launcher looks for a sibling `diu-connect-backend` checkout. Set
+`DIU_DEMO_BACKEND_DIR` if you cloned the backend elsewhere.
+
+Open the printed sign-in URL, choose **Admin**, **Student**, **Faculty** or
+**Alumni**, then sign in. The demo creates sample records in a disposable
+database, generates a fresh password, and binds its servers to loopback.
+Press Ctrl+C to remove the demo database and credentials. Set
+`DIU_DEMO_WEB_PORT` and `DIU_DEMO_API_PORT` if the default ports are in use.
+
 ## Verify
 
 ```sh
