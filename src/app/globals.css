@@ -100,7 +100,8 @@ a:focus-visible {
   background: var(--card);
 }
 
-.auth-card h1 {
+.auth-card h1,
+.auth-title {
   margin-bottom: 0.55rem;
   font-size: 2rem;
   font-weight: 700;
@@ -148,16 +149,27 @@ a:focus-visible {
 .member-header-content {
   display: grid;
   min-height: 4.25rem;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.75rem 1.5rem;
+  padding-top: 0.75rem;
+}
+
+.member-search {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1;
+  gap: 0.5rem;
+  width: min(100%, 24rem);
 }
 
 .member-nav {
   display: flex;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem;
+  padding-bottom: 0.5rem;
 }
 
 .member-nav a {
@@ -343,18 +355,19 @@ a:focus-visible {
   .member-header-content {
     grid-template-columns: 1fr auto;
     column-gap: 0.75rem;
-    padding-top: 0.75rem;
   }
 
   .member-header .university-wordmark {
     width: min(132px, 36vw);
   }
 
-  .member-nav {
+  .member-search {
     grid-row: 2;
     grid-column: 1 / -1;
+  }
+
+  .member-nav {
     justify-content: flex-start;
-    padding-bottom: 0.5rem;
   }
 
   .member-nav a {
@@ -388,9 +401,13 @@ a:focus-visible {
 
 .welcome {
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  align-items: center;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
   gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.welcome-sign-in {
+  width: 100%;
 }
 
 .welcome-copy h1 {
@@ -413,6 +430,7 @@ a:focus-visible {
   width: 100%;
   height: auto;
   border-radius: 0.75rem;
+  margin-block: 1.25rem;
 }
 
 @media (max-width: 760px) {

@@ -6,9 +6,10 @@ import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { chromium, expect } from '@playwright/test';
+import { chromium, expect as playwrightExpect } from '@playwright/test';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const expect = playwrightExpect.configure({ timeout: 20_000 });
 
 async function availablePort() {
   const server = createServer().listen(0, '127.0.0.1');
@@ -73,7 +74,21 @@ async function stop(child) {
       const context = await browser.newContext({ viewport: { width: 360, height: 820 } });
       try {
         const page = await context.newPage();
-        await page.goto(url + '/login');
+        if (role === 'student') {
+          await page.setViewportSize({ width: 320, height: 820 });
+          const missingPage = await page.goto(url + '/unknown-diu-page');
+          assert.equal(missingPage.status(), 404);
+          await page.getByRole('link', { name: 'Return to DIU Connect' }).click();
+          await expect(page).toHaveURL(url + '/');
+          await expect(page.getByRole('heading', { name: 'Your DIU network' })).toBeVisible();
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+          await page.getByRole('link', { name: 'Join now' }).click();
+          await expect(page).toHaveURL(url + '/register');
+          await page.goto(url + '/');
+          await page.setViewportSize({ width: 360, height: 820 });
+        } else {
+          await page.goto(url + '/login');
+        }
         const picker = page.getByRole('group', { name: 'Local demo accounts' });
         await expect(picker.getByRole('button')).toHaveCount(4);
         await picker.getByRole('button', { name: role, exact: true }).click();
@@ -99,6 +114,10 @@ async function stop(child) {
         ).toBeVisible();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
         if (role === 'student') {
+          const faculty = page.getByRole('listitem').filter({ hasText: 'Demo Faculty' });
+          await expect(faculty.getByText('DF', { exact: true })).toBeVisible();
+          const alumni = page.getByRole('listitem').filter({ hasText: 'Demo Alumni' });
+          await expect(alumni.getByText('DA', { exact: true })).toBeVisible();
           const { violations } = await new AxeBuilder({ page }).analyze();
           assert.deepEqual(
             violations.map(({ id }) => id),
@@ -113,6 +132,12 @@ async function stop(child) {
           await expect(
             page.getByRole('link', { name: 'Demo: frontend internship and mentorship' }),
           ).toHaveCount(0);
+          const search = page.getByRole('search', { name: 'People directory' });
+          await search.getByRole('searchbox', { name: 'Search people' }).fill('Demo Faculty');
+          await search.getByRole('button', { name: 'Search' }).click();
+          await expect(page).toHaveURL(url + '/members?q=Demo+Faculty');
+          await expect(page.getByRole('link', { name: 'Demo Faculty', exact: true })).toBeVisible();
+          await expect(page.getByRole('link', { name: 'Demo Alumni', exact: true })).toHaveCount(0);
         }
       } finally {
         await context.close();
@@ -145,8 +170,16 @@ async function stop(child) {
     const body = await response.text();
     assert.ok(!body.includes(credentials.password), 'Production HTML excludes demo credential');
     assert.ok(!body.includes('Local demo accounts'), 'Production has no demo picker');
+    const home = await fetch(new URL('/', productionUrl));
+    assert.equal(home.status, 200);
+    const landing = await home.text();
+    assert.ok(
+      !landing.includes(credentials.password),
+      'Production landing excludes demo credential',
+    );
+    assert.ok(!landing.includes('Local demo accounts'), 'Production landing has no demo picker');
     console.log(
-      'Chromium verified all four demo roles, permissions, accessibility, feed filtering, and the production guard.',
+      'Chromium verified the landing page, all four demo roles, permissions, accessibility, feed filtering, people search, and production demo guards.',
     );
   } finally {
     await browser?.close();

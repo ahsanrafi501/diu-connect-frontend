@@ -149,19 +149,33 @@ export default async function Dashboard({ searchParams }: PageProps<'/dashboard'
             <h2 className="font-semibold">People at DIU</h2>
             <ul className="divide-y divide-border">
               {suggested.map((person) => (
-                <li className="space-y-1 py-2" key={person.accountId}>
-                  <Link
-                    className="site-link wrap-anywhere"
-                    href={'/members/' + person.accountId}
-                    prefetch={false}
+                <li className="flex items-start gap-3 py-2" key={person.accountId}>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-primary"
                   >
-                    {person.displayName}
-                  </Link>
-                  {person.headline && (
-                    <p className="line-clamp-2 wrap-anywhere text-sm text-muted-foreground">
-                      {person.headline}
-                    </p>
-                  )}
+                    {person.displayName
+                      .trim()
+                      .split(/\s+/u)
+                      .slice(0, 2)
+                      .map((word) => Array.from(word)[0] ?? '')
+                      .join('')
+                      .toUpperCase()}
+                  </span>
+                  <div className="min-w-0 space-y-1">
+                    <Link
+                      className="site-link wrap-anywhere"
+                      href={'/members/' + person.accountId}
+                      prefetch={false}
+                    >
+                      {person.displayName}
+                    </Link>
+                    {person.headline && (
+                      <p className="line-clamp-2 wrap-anywhere text-sm text-muted-foreground">
+                        {person.headline}
+                      </p>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

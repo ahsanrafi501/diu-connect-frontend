@@ -10,7 +10,7 @@ import {
   UserRoundPlus,
   UsersRound,
 } from 'lucide-react';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { useSelectedLayoutSegment } from 'next/navigation';
 
 const links = [
@@ -22,6 +22,16 @@ const links = [
   { segment: 'profile', label: 'My profile', Icon: UserRound },
   { segment: 'settings', label: 'Settings', Icon: Settings },
 ] as const;
+
+function NavigationStatus() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span
+      aria-hidden="true"
+      className="absolute inset-x-2 bottom-0 h-0.5 rounded bg-primary motion-safe:animate-pulse"
+    />
+  ) : null;
+}
 
 export function MemberNav({ moderator }: { moderator: boolean }) {
   const current = useSelectedLayoutSegment();
@@ -40,12 +50,14 @@ export function MemberNav({ moderator }: { moderator: boolean }) {
               ? 'page'
               : undefined
           }
+          className="relative"
           href={`/${segment}`}
           key={segment}
           prefetch={false}
         >
           <Icon aria-hidden="true" className="size-4" />
           {label}
+          <NavigationStatus />
         </Link>
       ))}
     </nav>
