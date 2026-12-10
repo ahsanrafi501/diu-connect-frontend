@@ -18,7 +18,11 @@ const backend = process.env.DIU_DEMO_BACKEND_DIR
   ? resolve(process.env.DIU_DEMO_BACKEND_DIR)
   : resolve(frontend, '../diu-connect-backend');
 const require = createRequire(join(backend, 'package.json'));
-const { default: EmbeddedPostgres } = await import(require.resolve('embedded-postgres'));
+const postgresModule = require.resolve('embedded-postgres');
+const { default: EmbeddedPostgres } = await import(postgresModule);
+const { asyncExitHook, gracefulExit } = await import(
+  createRequire(postgresModule).resolve('exit-hook')
+);
 const { RedisMemoryServer } = require('redis-memory-server');
 const { SMTPServer } = require('smtp-server');
 const bcrypt = require('bcryptjs');
@@ -109,6 +113,10 @@ const postgres = new EmbeddedPostgres({
   onLog: () => {},
   onError: () => {},
 });
+// The database package and the launcher both await the same shutdown.
+const stopPostgres = postgres.stop.bind(postgres);
+let postgresShutdown;
+postgres.stop = () => (postgresShutdown ??= stopPostgres());
 const redis = new RedisMemoryServer({
   instance: { ip: '127.0.0.1' },
   binary: { downloadDir: join(backend, 'node_modules/.cache/redis-memory-server/redis-binaries') },
@@ -210,10 +218,11 @@ async function cleanup() {
   })();
   return cleanupPromise;
 }
-for (const signal of ['SIGINT', 'SIGTERM'])
-  process.once(signal, () => {
-    void cleanup().finally(() => process.exit(0));
-  });
+asyncExitHook(cleanup, { wait: 15_000 });
+// Keep a listener installed during shutdown so the Redis lock helper cannot
+// re-emit the signal while the asynchronous exit hooks are still running.
+process.on('SIGINT', () => gracefulExit(130));
+process.on('SIGTERM', () => gracefulExit(143));
 
 try {
   console.log(

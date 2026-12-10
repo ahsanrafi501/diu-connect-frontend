@@ -1,0 +1,58 @@
+name: Frontend checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      REDISMS_DISABLE_POSTINSTALL: '1'
+    steps:
+      - name: Check out the frontend
+        uses: actions/checkout@v6
+        with:
+          path: diu-connect-frontend
+          persist-credentials: false
+      - name: Check out the compatible backend
+        uses: actions/checkout@v6
+        with:
+          repository: ahsanrafi501/diu-connect-backend
+          ref: 263fd5f28c92af2b672ee2410126a9bce40962b7
+          path: diu-connect-backend
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            diu-connect-frontend/package-lock.json
+            diu-connect-backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: diu-connect-backend
+      - name: Install and check the frontend
+        run: |
+          npm ci
+          npm run format:check
+          npm run typecheck
+          npm run lint
+          npm run build
+        working-directory: diu-connect-frontend
+      - name: Install browser and Redis
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install --yes redis-server
+        working-directory: diu-connect-frontend
+      - name: Verify demo sign-in and navigation
+        run: npm run test:demo
+        working-directory: diu-connect-frontend
+        env:
+          REDISMS_SYSTEM_BINARY: /usr/bin/redis-server

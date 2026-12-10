@@ -85,3 +85,8 @@ npm run typecheck
 npm run lint
 npm run build
 ```
+
+After building and installing dependencies in both repositories, run
+`npx playwright install chromium` and `npm run test:demo`. The browser test
+checks all four demo roles, permissions, feed filters, and the production
+sign-in page. GitHub Actions runs these checks against a pinned backend commit.
