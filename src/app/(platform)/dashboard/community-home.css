@@ -1,0 +1,55 @@
+.community-home {
+  display: grid;
+  gap: 1rem;
+}
+
+.community-panel {
+  max-width: none;
+}
+
+.feed-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.feed-filters a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.feed-filters a[aria-current='page'] {
+  background: var(--muted);
+}
+
+.feed-author {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.feed-author span {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+
+.feed-title:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+@media (min-width: 850px) {
+  .community-home {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

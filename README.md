@@ -63,6 +63,9 @@ Open **Settings → Connected apps** to find the MCP endpoint and revoke app acc
 Set `NEXT_PUBLIC_MCP_URL` before building the frontend to publish an HTTPS
 endpoint, such as `https://api.example.edu/mcp`. MCP consent runs on the backend.
 
+**Home** shows recent projects and opportunities in one feed, with filters
+for each type and links to discover people in the DIU network.
+
 ## Verify
 
 ```sh
