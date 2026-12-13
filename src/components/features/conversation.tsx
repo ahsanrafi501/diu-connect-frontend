@@ -22,7 +22,9 @@ const messageTime = new Intl.DateTimeFormat('en-GB', {
 function accessEnded(error: unknown) {
   return (
     error instanceof ApiError &&
-    ([401, 403, 404].includes(error.status) || error.code === 'CONNECTION_REMOVED')
+    ([401, 403].includes(error.status) ||
+      (error.status === 404 && error.code === 'CONVERSATION_NOT_FOUND') ||
+      error.code === 'CONNECTION_REMOVED')
   );
 }
 
