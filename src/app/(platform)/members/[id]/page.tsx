@@ -4,6 +4,7 @@ import { MemberAvatar } from '@/components/ui/member-avatar';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { PostCard } from '@/components/server/post-card';
+import { StartMessage } from '@/components/features/start-message';
 import { RequestConnection } from '@/components/features/connection-actions';
 import { ReportForm } from '@/components/features/report-form';
 import { DirectoryAccess } from '@/components/server/directory-access';
@@ -62,7 +63,10 @@ export default async function Member({ params }: PageProps<'/members/[id]'>) {
                 Edit my profile
               </Link>
             ) : (
-              <RequestConnection recipientId={profile.accountId} />
+              <div className="flex flex-wrap items-center gap-3">
+                <StartMessage recipientId={profile.accountId} />
+                <RequestConnection recipientId={profile.accountId} />
+              </div>
             )}
           </header>
           {profile.bio && (

@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: ahsanrafi501/diu-connect-backend
-          ref: 59174f5bbfd6b41d0620a59c52d8d199f1cfc65c
+          ref: 8e33aa01695c44bfe5f326c95639ea45dc5c2360
           path: diu-connect-backend
           persist-credentials: false
       - uses: actions/setup-node@v7

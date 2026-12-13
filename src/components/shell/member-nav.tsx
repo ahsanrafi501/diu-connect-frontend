@@ -4,6 +4,7 @@ import {
   BriefcaseBusiness,
   FolderKanban,
   Home,
+  MessageCircle,
   ShieldCheck,
   Settings,
   UserRound,
@@ -19,6 +20,7 @@ const links = [
   { segment: 'projects', label: 'Projects', Icon: FolderKanban },
   { segment: 'opportunities', label: 'Opportunities', Icon: BriefcaseBusiness },
   { segment: 'connections', label: 'Connections', Icon: UserRoundPlus },
+  { segment: 'messages', label: 'Messages', Icon: MessageCircle },
   { segment: 'profile', label: 'My profile', Icon: UserRound },
   { segment: 'settings', label: 'Settings', Icon: Settings },
 ] as const;
@@ -45,7 +47,7 @@ export function MemberNav({ moderator }: { moderator: boolean }) {
         <Link
           aria-current={
             current === segment ||
-            (current === 'conversations' && segment === 'connections') ||
+            (current === 'conversations' && segment === 'messages') ||
             (current === 'applications' && segment === 'projects')
               ? 'page'
               : undefined

@@ -141,6 +141,21 @@ export interface Message {
   senderId: string;
   body: string;
   createdAt: string;
+  replyToMessageId?: string | null;
+  replyTo?: { id: string; senderId: string; body: string } | null;
+}
+
+export interface MessageRecipient {
+  accountId: string;
+  displayName: string;
+  headline: string | null;
+  avatarUrl?: string | null;
+}
+export interface DirectConversation {
+  id: string;
+  updatedAt: string;
+  recipient: { id: string; profile: { displayName: string; avatarUrl?: string | null } | null };
+  messages?: Message[];
 }
 
 export interface SocialPost {

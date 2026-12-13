@@ -83,6 +83,40 @@ export async function verifyDefenseFlows(browser, url) {
     await expect(student).toHaveURL(url + '/dashboard');
     console.log('Social posts verified: publish, react, comment, edit and delete.');
 
+    await student.goto(url + '/messages?q=Demo+Alumni');
+    await student.getByRole('button', { name: 'Send a message', exact: true }).click();
+    await expect(student).toHaveURL(/\/conversations\/[a-f0-9-]{36}$/);
+    const directThreadUrl = student.url();
+    await student
+      .getByLabel('Your message')
+      .fill('Can you help with our project before we connect?');
+    await student.getByRole('button', { name: 'Send message', exact: true }).click();
+    await expect(
+      student
+        .getByRole('log')
+        .locator('p')
+        .filter({ hasText: 'Can you help with our project before we connect?' }),
+    ).toBeVisible();
+    await alumni.goto(directThreadUrl);
+    await expect(alumni.getByRole('log')).toContainText(
+      'Can you help with our project before we connect?',
+    );
+    await alumni.getByRole('button', { name: 'Reply', exact: true }).click();
+    await alumni.getByLabel('Your message').fill('Yes, I can help with the business plan.');
+    await alumni.getByRole('button', { name: 'Send message', exact: true }).click();
+    await expect(
+      alumni
+        .getByRole('log')
+        .locator('p')
+        .filter({ hasText: 'Yes, I can help with the business plan.' }),
+    ).toBeVisible();
+    await expect(alumni.getByRole('log').locator('blockquote')).toContainText(
+      'Can you help with our project before we connect?',
+    );
+    await student.reload();
+    await expect(student.getByRole('log')).toContainText('Yes, I can help with the business plan.');
+    console.log('Direct messages verified without a connection: open, send, read and reply.');
+
     await student.goto(url + '/projects/new');
     await student
       .getByLabel('Project title', { exact: true })
