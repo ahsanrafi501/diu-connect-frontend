@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProfileForm } from '@/components/features/profile-form';
+import { ProfilePhoto } from '@/components/features/profile-photo';
 import { apiGet, requireSession } from '@/lib/server-api';
 import type { Catalog, Profile } from '@/lib/types';
 
@@ -21,6 +22,12 @@ export default async function MyProfile() {
           Academic affiliations
         </Link>
       </div>
+      {profile && (
+        <Link className="site-link mt-4 inline-block" href={'/members/' + profile.accountId}>
+          View my profile and posts
+        </Link>
+      )}
+      <ProfilePhoto profile={profile} />
       <ProfileForm key={profile?.version ?? 0} profile={profile} catalog={catalog} />
     </section>
   );

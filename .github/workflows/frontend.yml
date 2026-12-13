@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: ahsanrafi501/diu-connect-backend
-          ref: 263fd5f28c92af2b672ee2410126a9bce40962b7
+          ref: 59174f5bbfd6b41d0620a59c52d8d199f1cfc65c
           path: diu-connect-backend
           persist-credentials: false
       - uses: actions/setup-node@v7
@@ -50,6 +50,9 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           sudo apt-get install --yes redis-server
+        working-directory: diu-connect-frontend
+      - name: Verify installable PWA and offline privacy
+        run: npm run test:pwa
         working-directory: diu-connect-frontend
       - name: Verify demo sign-in and navigation
         run: npm run test:demo

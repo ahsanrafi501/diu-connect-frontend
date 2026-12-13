@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createServer } from 'node:net';
 import { randomBytes } from 'node:crypto';
+import { createDemoInbox } from './demo-inbox.mjs';
 
 // This launcher never connects to the application's configured database or mail provider.
 if (process.env.NODE_ENV === 'production') {
@@ -121,17 +122,11 @@ const redis = new RedisMemoryServer({
   instance: { ip: '127.0.0.1' },
   binary: { downloadDir: join(backend, 'node_modules/.cache/redis-memory-server/redis-binaries') },
 });
+const inbox = createDemoInbox();
 const smtp = new SMTPServer({
   disabledCommands: ['AUTH', 'STARTTLS'],
   size: 131072,
-  onData(stream, _session, done) {
-    stream.resume();
-    stream.once('error', done);
-    stream.on('end', () => {
-      if (stream.sizeExceeded) return done(new Error('Local demo mail exceeds the size limit.'));
-      done();
-    });
-  },
+  onData: inbox.capture,
 });
 const processes = [];
 let prisma,
@@ -212,6 +207,7 @@ async function cleanup() {
     );
     if (prisma) await prisma.$disconnect().catch(() => {});
     if (smtp.server.listening) await new Promise((resolveClose) => smtp.close(resolveClose));
+    await inbox.stop();
     await redis.stop().catch(() => {});
     await postgres.stop().catch(() => {});
     await rm(dir, { recursive: true, force: true });
@@ -231,6 +227,7 @@ try {
   await postgres.initialise();
   await postgres.start();
   await postgres.createDatabase('diu_demo');
+  const inboxUrl = await inbox.start();
   await new Promise((resolveListen, reject) => {
     smtp.once('error', reject);
     smtp.listen(0, '127.0.0.1', resolveListen);
@@ -427,6 +424,7 @@ process.on('SIGINT',close);process.on('SIGTERM',close);
   await waitFor(`${api}/ready`);
   await waitFor(`${web}/login`);
   console.log(`\nDIU Connect local demo is ready: ${web}/login`);
+  console.log(`Local verification inbox: ${inboxUrl}`);
   console.log(`Four demo profiles: ${accounts.map((account) => account.role).join(', ')}.`);
   console.log(`Private login credentials: ${credentialFile} (owner-readable only).`);
   console.log(

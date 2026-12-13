@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import { ManageConnection } from '@/components/features/connection-actions';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
@@ -61,13 +62,22 @@ export default async function Connections({ searchParams }: PageProps<'/connecti
                     className="flex flex-wrap items-center justify-between gap-3 py-4"
                     key={connection.id}
                   >
-                    <div className="min-w-0">
-                      <h2 className="wrap-anywhere font-semibold">
-                        {member.profile?.displayName ?? 'DIU member'}
-                      </h2>
-                      <p className="text-sm text-muted-foreground" aria-live="polite">
-                        {status}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <MemberAvatar
+                        name={member.profile?.displayName ?? 'DIU member'}
+                        src={member.profile?.avatarUrl}
+                        size={48}
+                      />
+                      <div className="min-w-0">
+                        <h2 className="wrap-anywhere font-semibold">
+                          <Link className="hover:underline" href={'/members/' + member.id}>
+                            {member.profile?.displayName ?? 'DIU member'}
+                          </Link>
+                        </h2>
+                        <p className="text-sm text-muted-foreground" aria-live="polite">
+                          {status}
+                        </p>
+                      </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       {connection.status === 'ACCEPTED' && connection.conversation && (

@@ -13,3 +13,10 @@ playwright-report/
 .DS_Store
 
 next-env.d.ts
+.vercel
+
+# Local editor state and private signing material
+*.code-workspace
+*.jks
+*.keystore
+*.pem

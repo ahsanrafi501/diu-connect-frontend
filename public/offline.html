@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#086862" />
+    <meta name="robots" content="noindex" />
+    <title>You're offline | DIU Connect</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #f6f7f9;
+        color: #152536;
+        font:
+          16px/1.65 Arial,
+          sans-serif;
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      }
+      main {
+        width: 100%;
+        max-width: 420px;
+        background: white;
+        border: 1px solid #dce3e9;
+        border-radius: 16px;
+        padding: 32px;
+      }
+      img {
+        display: block;
+        width: 72px;
+        height: 72px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.25;
+        margin: 0 0 16px;
+      }
+      p {
+        color: #4b5f70;
+      }
+      a {
+        display: inline-block;
+        margin-top: 8px;
+        background: #086862;
+        color: white;
+        padding: 12px 20px;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+      }
+      a:focus-visible {
+        outline: 3px solid #087d77;
+        outline-offset: 4px;
+      }
+      .note {
+        font-size: 14px;
+        margin-top: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main-content">
+      <img src="/icons/icon-192.png" alt="DIU Connect" width="72" height="72" />
+      <h1>You're offline</h1>
+      <p>Connect to the internet to open your DIU network, read messages and share updates.</p>
+      <a href="/dashboard">Try again</a>
+      <p class="note">
+        Your private feed and messages are not stored for offline access. If you were writing
+        something, return to the previous screen before closing the app.
+      </p>
+    </main>
+  </body>
+</html>

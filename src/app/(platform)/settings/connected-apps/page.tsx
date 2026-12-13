@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CopyMcpEndpoint, RevokeMcpLink } from '@/components/features/connected-app-actions';
 import { apiGet, requireSession } from '@/lib/server-api';
 import type { McpLink } from '@/lib/types';
+import { getMcpEndpoint } from '@/lib/mcp-endpoint';
 
 export const metadata: Metadata = { title: 'Connected apps' };
 const linkedDate = new Intl.DateTimeFormat('en-GB', {
@@ -11,28 +12,10 @@ const linkedDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Dhaka',
 });
 
-function configuredEndpoint() {
-  const value =
-    process.env.NEXT_PUBLIC_MCP_URL ??
-    (process.env.NODE_ENV === 'development' ? 'http://localhost:4000/mcp' : '');
-  const url = URL.parse(value);
-  if (
-    !url ||
-    !['https:', 'http:'].includes(url.protocol) ||
-    url.username ||
-    url.password ||
-    url.pathname !== '/mcp' ||
-    url.search ||
-    url.hash
-  )
-    return null;
-  return url.href;
-}
-
 export default async function ConnectedApps() {
   await requireSession();
   const links = await apiGet<McpLink[]>('/mcp-links');
-  const endpoint = configuredEndpoint();
+  const endpoint = getMcpEndpoint();
 
   return (
     <section aria-labelledby="connected-apps-title" className="member-panel space-y-5">
@@ -49,6 +32,9 @@ export default async function ConnectedApps() {
               requested permissions on the DIU Connect consent page.
             </p>
             <CopyMcpEndpoint endpoint={endpoint} />
+            <Link className="site-link" href="/connect-chatgpt">
+              ChatGPT connection guide
+            </Link>
           </>
         ) : (
           <p>The public MCP endpoint hasn’t been configured for this site.</p>

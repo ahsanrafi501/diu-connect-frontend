@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import {
   listQuery,
   ListPagination,
@@ -42,6 +43,13 @@ export default async function Members({ searchParams }: PageProps<'/members'>) {
             <ul className="directory-results">
               {members.map((member) => (
                 <li className="min-w-0 space-y-2" key={member.accountId}>
+                  <Link
+                    href={'/members/' + member.accountId}
+                    prefetch={false}
+                    aria-label={'View ' + member.displayName + ' profile'}
+                  >
+                    <MemberAvatar name={member.displayName} src={member.avatarUrl} size={64} />
+                  </Link>
                   <h2 className="wrap-anywhere font-semibold">
                     <Link
                       className="site-link"

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import {
   listQuery,
@@ -58,6 +59,20 @@ export default async function Projects({ searchParams }: PageProps<'/projects'>)
             <ul className="directory-results">
               {projects.map((project) => (
                 <li className="min-w-0 space-y-2" key={project.id}>
+                  <Link
+                    href={'/members/' + project.owner.id}
+                    prefetch={false}
+                    className="flex items-center gap-3 text-sm"
+                  >
+                    <MemberAvatar
+                      name={project.owner.profile?.displayName ?? 'DIU member'}
+                      src={project.owner.profile?.avatarUrl}
+                      size={40}
+                    />
+                    <span className="font-medium">
+                      {project.owner.profile?.displayName ?? 'DIU member'}
+                    </span>
+                  </Link>
                   <h2 className="wrap-anywhere font-semibold">
                     <Link className="site-link" href={'/projects/' + project.id} prefetch={false}>
                       {project.title}

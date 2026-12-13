@@ -10,6 +10,10 @@ export const metadata: Metadata = { title: 'Moderation' };
 const pageSize = 20;
 
 function reportTarget(report: Report) {
+  if (report.targetPostId)
+    return { title: 'Community post', type: 'Post', excerpt: report.targetPost?.body };
+  if (report.targetCommentId)
+    return { title: 'Post comment', type: 'Comment', excerpt: report.targetComment?.body };
   if (report.targetAccountId)
     return {
       title: report.targetAccount?.profile?.displayName ?? 'DIU member',
@@ -107,7 +111,10 @@ export default async function Moderation({ searchParams }: PageProps<'/moderatio
           {reports.map((report) => {
             const target = reportTarget(report);
             const conflicted =
-              report.reporterId === account.id || report.targetAccountId === account.id;
+              report.reporterId === account.id ||
+              report.targetAccountId === account.id ||
+              report.targetPost?.authorId === account.id ||
+              report.targetComment?.authorId === account.id;
             return (
               <li className="min-w-0 space-y-3 py-4" key={report.id}>
                 <h2 className="wrap-anywhere font-semibold">{target.title}</h2>

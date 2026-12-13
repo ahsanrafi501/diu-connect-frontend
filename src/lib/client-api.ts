@@ -36,13 +36,23 @@ export async function apiMutation<T>(
       '/auth/resend-verification',
       '/auth/verify-email',
       '/auth/login',
+      '/auth/forgot-password',
+      '/auth/reset-password',
     ].includes(path);
     const headers: Record<string, string> = {};
     if (!publicAuth) {
       const session = await apiGet<SessionDTO>('/auth/me');
       headers['X-CSRF-Token'] = session.csrfToken;
     }
-    const result = await client.request<{ data: T }>({ url: path, method, data: body, headers });
+    const result = await client.request<{ data: T }>({
+      url: path,
+      method,
+      data: body,
+      headers,
+      ...(path === '/profiles/me/photo' || /^\/posts(?:\/[a-f0-9-]{36})?$/.test(path)
+        ? { timeout: 45000 }
+        : {}),
+    });
     return result.status === 204 ? (undefined as T) : result.data.data;
   } catch (error) {
     return failure(error);

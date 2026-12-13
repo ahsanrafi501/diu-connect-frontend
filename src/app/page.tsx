@@ -40,6 +40,12 @@ export default async function Home() {
               width={690}
             />
             <nav aria-label="Explore the network" className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link className="site-link" href="/install">
+                Install the app
+              </Link>
+              <Link className="site-link" href="/connect-chatgpt">
+                Connect with ChatGPT
+              </Link>
               <Link className="site-link" href="/members" prefetch={false}>
                 Find people
               </Link>

@@ -63,8 +63,19 @@ Open **Settings → Connected apps** to find the MCP endpoint and revoke app acc
 Set `NEXT_PUBLIC_MCP_URL` before building the frontend to publish an HTTPS
 endpoint, such as `https://api.example.edu/mcp`. MCP consent runs on the backend.
 
-**Home** shows recent projects and opportunities in one feed, with filters
-for each type and links to discover people in the DIU network.
+**Home** combines community posts, project updates and opportunities. Members can
+publish text and photo posts, set an audience, react, comment, and edit or remove
+their own content. Photos are stored in Cloudinary. Profile photos can also be
+updated from **My profile**.
+
+Forgotten passwords can be reset through the emailed-code flow on **Forgot password**.
+
+## Mobile app
+
+Open [/install](https://diu-connect-frontend.vercel.app/install) for the installable
+PWA or the signed Android APK. The app uses the same account and backend.
+See [PWA setup and verification](PWA.md). The Android wrapper source and build
+scripts are in [DIU Connect Android](https://github.com/ahsanrafi501/diu-connect-android).
 
 ## Run the local demo
 
@@ -77,6 +88,12 @@ Open the printed sign-in URL, choose **Admin**, **Student**, **Faculty** or
 database, generates a fresh password, and binds its servers to loopback.
 Press Ctrl+C to remove the demo database and credentials. Set
 `DIU_DEMO_WEB_PORT` and `DIU_DEMO_API_PORT` if the default ports are in use.
+
+The launcher also prints a local verification inbox URL. Use it to demonstrate
+registration and email verification without sending external emails. The inbox
+is bound to loopback, uses an unguessable URL, and is cleared when the demo stops.
+See [the defense walkthrough](DEFENSE.md) for the rehearsal order and hosted
+ChatGPT prerequisites.
 
 ## Verify
 

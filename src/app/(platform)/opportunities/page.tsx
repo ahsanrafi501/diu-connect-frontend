@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import {
   ListPagination,
@@ -69,6 +70,20 @@ export default async function Opportunities({ searchParams }: PageProps<'/opport
             <ul className="directory-results">
               {listings.map((listing) => (
                 <li className="min-w-0 space-y-2" key={listing.id}>
+                  <Link
+                    href={'/members/' + listing.author.id}
+                    prefetch={false}
+                    className="flex items-center gap-3 text-sm"
+                  >
+                    <MemberAvatar
+                      name={listing.author.profile?.displayName ?? 'DIU member'}
+                      src={listing.author.profile?.avatarUrl}
+                      size={40}
+                    />
+                    <span className="font-medium">
+                      {listing.author.profile?.displayName ?? 'DIU member'}
+                    </span>
+                  </Link>
                   <h2 className="wrap-anywhere font-semibold">
                     <Link
                       className="site-link"

@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 const rules: [RegExp, string[]][] = [
-  [/^auth\/(register|login|verify-email|resend-verification)$/, ['POST']],
+  [
+    /^auth\/(register|login|verify-email|resend-verification|forgot-password|reset-password)$/,
+    ['POST'],
+  ],
   [/^auth\/me$/, ['GET']],
   [/^auth\/(logout|logout-all)$/, ['POST']],
   [/^catalog$/, ['GET']],
+  [/^posts$/, ['GET', 'POST']],
+  [/^posts\/[a-f0-9-]{36}$/, ['GET', 'PATCH', 'DELETE']],
+  [/^posts\/[a-f0-9-]{36}\/like$/, ['PUT', 'DELETE']],
+  [/^posts\/[a-f0-9-]{36}\/comments$/, ['GET', 'POST']],
+  [/^post-comments\/[a-f0-9-]{36}$/, ['PATCH', 'DELETE']],
   [/^profiles$/, ['GET']],
   [/^profiles\/me$/, ['GET', 'PUT', 'PATCH']],
+  [/^profiles\/me\/photo$/, ['PUT']],
   [/^profiles\/[a-f0-9-]{36}$/, ['GET']],
   [/^affiliations$/, ['GET', 'POST']],
   [/^projects$/, ['GET', 'POST']],
@@ -60,7 +69,9 @@ async function proxy(req: NextRequest, context: RouteContext<'/api/backend/[...p
   if (csrf) headers['X-CSRF-Token'] = csrf;
   let body: string | undefined;
   if (unsafe) {
-    if (Number(req.headers.get('content-length') ?? 0) > 65536) return tooLarge();
+    const imageUpload = path === 'profiles/me/photo' || /^posts(?:\/[a-f0-9-]{36})?$/.test(path);
+    const maxBytes = imageUpload ? 1_048_576 : 65536;
+    if (Number(req.headers.get('content-length') ?? 0) > maxBytes) return tooLarge();
     const reader = req.body?.getReader();
     const chunks: Uint8Array[] = [];
     let bytes = 0;
@@ -70,7 +81,7 @@ async function proxy(req: NextRequest, context: RouteContext<'/api/backend/[...p
           const { done, value } = await reader.read();
           if (done) break;
           bytes += value.byteLength;
-          if (bytes > 65536) {
+          if (bytes > maxBytes) {
             await reader.cancel();
             return tooLarge();
           }
@@ -95,7 +106,9 @@ async function proxy(req: NextRequest, context: RouteContext<'/api/backend/[...p
       body,
       cache: 'no-store',
       redirect: 'manual',
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(
+        path === 'profiles/me/photo' || /^posts(?:\/[a-f0-9-]{36})?$/.test(path) ? 45000 : 15000,
+      ),
     });
     if (upstream.status >= 300 && upstream.status < 400) throw new Error('Unexpected API redirect');
     const response = new NextResponse(upstream.status === 204 ? null : await upstream.text(), {

@@ -11,6 +11,8 @@ const targets = {
   project: 'targetProjectId',
   opportunity: 'targetOpportunityId',
   message: 'targetMessageId',
+  post: 'targetPostId',
+  comment: 'targetCommentId',
 } as const;
 
 export function ReportForm({ kind, id }: { kind: keyof typeof targets; id: string }) {

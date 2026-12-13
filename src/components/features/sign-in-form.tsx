@@ -2,14 +2,25 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { apiMutation } from '@/lib/client-api';
 import type { DemoAccountOption } from '@/lib/demo-accounts';
 import type { SessionDTO } from '@/lib/types';
 
 export function SignInForm({ demoAccounts }: { demoAccounts: DemoAccountOption[] }) {
+  const localDemo = demoAccounts.length > 0;
+  const accountOptions: DemoAccountOption[] = localDemo
+    ? demoAccounts
+    : [
+        { role: 'student', email: 'student1@diu.edu.bd', password: '@Password123' },
+        { role: 'faculty', email: 'teacher1@diu.edu.bd', password: '@Password123' },
+        { role: 'alumni', email: 'alumni1@diu.edu.bd', password: '@Password123' },
+        { role: 'admin', email: 'admin1@diu.edu.bd', password: '@Password123' },
+      ];
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const signIn = useMutation({
@@ -33,14 +44,16 @@ export function SignInForm({ demoAccounts }: { demoAccounts: DemoAccountOption[]
         if (!submitting) signIn.mutate();
       }}
     >
-      {demoAccounts.length > 0 && (
+      {accountOptions.length > 0 && (
         <fieldset className="space-y-2 rounded-lg border border-border p-3">
-          <legend className="px-1 text-sm font-semibold">Local demo accounts</legend>
+          <legend className="px-1 text-sm font-semibold">
+            {localDemo ? 'Local demo accounts' : 'Demo account shortcuts'}
+          </legend>
           <p className="text-sm text-muted-foreground">
             Choose a role to fill in the sign-in details.
           </p>
           <div className="flex flex-wrap gap-2">
-            {demoAccounts.map((account) => (
+            {accountOptions.map((account) => (
               <Button
                 className="capitalize"
                 disabled={submitting}
@@ -57,6 +70,12 @@ export function SignInForm({ demoAccounts }: { demoAccounts: DemoAccountOption[]
               </Button>
             ))}
           </div>
+          {!localDemo && (
+            <p className="text-xs text-muted-foreground">
+              Shared demo accounts with fictional profiles. The admin account has full moderation
+              access.
+            </p>
+          )}
         </fieldset>
       )}
       <div className="space-y-2">
@@ -79,7 +98,7 @@ export function SignInForm({ demoAccounts }: { demoAccounts: DemoAccountOption[]
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>
-        <Input
+        <PasswordInput
           autoComplete="current-password"
           className="h-11"
           disabled={submitting}
@@ -87,7 +106,6 @@ export function SignInForm({ demoAccounts }: { demoAccounts: DemoAccountOption[]
           name="password"
           onChange={(event) => setPassword(event.target.value)}
           required
-          type="password"
           value={password}
         />
       </div>
@@ -96,6 +114,9 @@ export function SignInForm({ demoAccounts }: { demoAccounts: DemoAccountOption[]
           {signIn.error.message}
         </p>
       )}
+      <Link className="site-link block text-sm" href="/forgot-password">
+        Forgot password?
+      </Link>
       <Button className="h-11 w-full" disabled={submitting} type="submit">
         {submitting ? 'Signing in…' : 'Sign in'}
       </Button>

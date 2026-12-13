@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { PostCard } from '@/components/server/post-card';
 import { RequestConnection } from '@/components/features/connection-actions';
 import { ReportForm } from '@/components/features/report-form';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { ApiError, apiGet, requireSession } from '@/lib/server-api';
-import type { AffiliationSummary, Profile } from '@/lib/types';
+import type { AffiliationSummary, Profile, SocialPost } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'Member profile' };
 
@@ -33,6 +35,7 @@ export default async function Member({ params }: PageProps<'/members/[id]'>) {
   const affiliations =
     profile?.account.affiliations.filter((item) => item.verificationRequests.length > 0) ?? [];
 
+  const posts = profile ? await apiGet<SocialPost[]>('/posts?authorId=' + id + '&limit=10') : [];
   return (
     <article className="member-panel space-y-5">
       <Link className="site-link" href="/members">
@@ -41,6 +44,7 @@ export default async function Member({ params }: PageProps<'/members/[id]'>) {
       {profile ? (
         <>
           <header className="space-y-2">
+            <MemberAvatar name={profile.displayName} src={profile.avatarUrl} size={112} />
             <h1 className="wrap-anywhere">{profile.displayName}</h1>
             {profile.headline && (
               <p className="wrap-anywhere text-muted-foreground">{profile.headline}</p>
@@ -110,6 +114,14 @@ export default async function Member({ params }: PageProps<'/members/[id]'>) {
           <h1>Member profile</h1>
           <DirectoryAccess />
         </>
+      )}
+      {posts.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold">Posts</h2>
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} viewerId={session.account.id} />
+          ))}
+        </section>
       )}
       {profile && profile.accountId !== session.account.id && <ReportForm id={id} kind="profile" />}
     </article>

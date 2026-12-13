@@ -15,6 +15,13 @@ export default async function Settings() {
         <dt>University email</dt>
         <dd>{account.email}</dd>
       </dl>
+      <section aria-labelledby="install-title" className="settings-section">
+        <h2 id="install-title">Mobile app</h2>
+        <p>Add DIU Connect to your home screen and open it in its own app window.</p>
+        <Link className="site-link" href="/install">
+          Install DIU Connect
+        </Link>
+      </section>
       <section aria-labelledby="sessions-title" className="settings-section">
         <h2 id="sessions-title">Sessions</h2>
         <p>End all active DIU Connect website sessions, including this one.</p>

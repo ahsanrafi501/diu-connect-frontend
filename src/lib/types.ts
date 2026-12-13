@@ -55,6 +55,7 @@ export interface Profile {
   displayName: string;
   headline: string | null;
   bio: string | null;
+  avatarUrl: string | null;
   availabilityHours: string | number | null;
   portfolioUrl: string | null;
   visibility: 'MEMBERS' | 'CONNECTIONS' | 'PRIVATE';
@@ -84,7 +85,7 @@ export interface Project {
   createdAt: string;
   expiresAt: string | null;
   roles: ProjectRole[];
-  owner: { id: string; profile: { displayName: string } | null };
+  owner: { id: string; profile: { displayName: string; avatarUrl?: string | null } | null };
 }
 export interface Application {
   id: string;
@@ -102,7 +103,7 @@ export interface Application {
     expectedHours: string | number;
     project: { id: string; title: string; ownerId: string };
   };
-  applicant: { id: string; profile: { displayName: string } | null };
+  applicant: { id: string; profile: { displayName: string; avatarUrl?: string | null } | null };
 }
 export interface Opportunity {
   id: string;
@@ -117,7 +118,7 @@ export interface Opportunity {
   locationMode: string;
   createdAt: string;
   skills: { skill: NamedItem }[];
-  author: { id: string; profile: { displayName: string } | null };
+  author: { id: string; profile: { displayName: string; avatarUrl?: string | null } | null };
 }
 export interface SavedOpportunity {
   savedAt: string;
@@ -131,8 +132,8 @@ export interface Connection {
   createdAt: string;
   respondedAt: string | null;
   conversation: { id: string } | null;
-  requester: { id: string; profile: { displayName: string } | null };
-  recipient: { id: string; profile: { displayName: string } | null };
+  requester: { id: string; profile: { displayName: string; avatarUrl?: string | null } | null };
+  recipient: { id: string; profile: { displayName: string; avatarUrl?: string | null } | null };
 }
 export interface Message {
   id: string;
@@ -141,6 +142,31 @@ export interface Message {
   body: string;
   createdAt: string;
 }
+
+export interface SocialPost {
+  id: string;
+  authorId: string;
+  body: string;
+  visibility: 'MEMBERS' | 'CONNECTIONS' | 'PRIVATE';
+  imageUrl: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  editedAt: string | null;
+  author: { id: string; profile: { displayName: string; avatarUrl: string | null } | null };
+  _count: { likes: number; comments: number };
+  likes: { accountId: string }[];
+}
+export interface PostComment {
+  id: string;
+  postId: string;
+  authorId: string;
+  body: string;
+  version: number;
+  createdAt: string;
+  editedAt: string | null;
+  author: SocialPost['author'];
+}
 export interface McpLink {
   id: string;
   linkedAt: string;
@@ -148,7 +174,11 @@ export interface McpLink {
 }
 export interface VerificationQueueItem extends VerificationRequest {
   affiliation: Omit<Affiliation, 'verificationRequests'> & {
-    account: { id: string; email: string; profile: { displayName: string } | null };
+    account: {
+      id: string;
+      email: string;
+      profile: { displayName: string; avatarUrl?: string | null } | null;
+    };
   };
 }
 export interface Report {
@@ -158,10 +188,24 @@ export interface Report {
   targetProjectId: string | null;
   targetOpportunityId: string | null;
   targetMessageId: string | null;
+  targetPostId: string | null;
+  targetCommentId: string | null;
+  targetPost?: { id: string; body: string; authorId: string; removedAt: string | null } | null;
+  targetComment?: {
+    id: string;
+    body: string;
+    authorId: string;
+    postId: string;
+    removedAt: string | null;
+  } | null;
   reason: string;
   status: string;
   createdAt: string;
-  targetAccount?: { id: string; status: string; profile: { displayName: string } | null } | null;
+  targetAccount?: {
+    id: string;
+    status: string;
+    profile: { displayName: string; avatarUrl?: string | null } | null;
+  } | null;
   targetProject?: Pick<Project, 'id' | 'title' | 'description' | 'ownerId' | 'status'> | null;
   targetOpportunity?: Pick<
     Opportunity,

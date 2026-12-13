@@ -1,0 +1,7 @@
+.env*
+!.env.example
+scripts/
+*.command
+DEFENSE*.md
+test-results/
+playwright-report/

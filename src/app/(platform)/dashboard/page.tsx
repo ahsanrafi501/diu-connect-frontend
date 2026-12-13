@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PostComposer } from '@/components/features/post-composer';
+import { PostCard } from '@/components/server/post-card';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import { DirectoryAccess } from '@/components/server/directory-access';
 import { canPublishOpportunity } from '@/lib/opportunity-publisher';
 import { apiGet, requireSession } from '@/lib/server-api';
-import type { Opportunity, Profile, Project } from '@/lib/types';
+import type { Opportunity, Profile, Project, SocialPost } from '@/lib/types';
 import './community-home.css';
 
 export const metadata: Metadata = { title: 'Home' };
@@ -13,6 +16,7 @@ const createdDate = new Intl.DateTimeFormat('en-GB', {
 });
 const views = [
   { value: 'all', label: 'Latest' },
+  { value: 'posts', label: 'Posts' },
   { value: 'projects', label: 'Project updates' },
   { value: 'opportunities', label: 'Opportunity updates' },
 ] as const;
@@ -26,17 +30,29 @@ export default async function Dashboard({ searchParams }: PageProps<'/dashboard'
       ({ verificationRequests }) => verificationRequests.length > 0,
     );
   const view = views.find(({ value }) => value === query.view)?.value ?? 'all';
-  const [projects, opportunities, people] = await Promise.allSettled([
-    ready && view !== 'opportunities' ? apiGet<Project[]>('/projects?limit=8') : [],
-    ready && view !== 'projects' ? apiGet<Opportunity[]>('/opportunities?limit=8') : [],
+  const [projects, opportunities, people, posts] = await Promise.allSettled([
+    ready && view !== 'opportunities' && view !== 'posts'
+      ? apiGet<Project[]>('/projects?limit=8')
+      : [],
+    ready && view !== 'projects' && view !== 'posts'
+      ? apiGet<Opportunity[]>('/opportunities?limit=8')
+      : [],
     ready ? apiGet<Profile[]>('/profiles?limit=5') : [],
+    ready && (view === 'all' || view === 'posts') ? apiGet<SocialPost[]>('/posts?limit=10') : [],
   ]);
   const feed = [
+    ...(posts.status === 'fulfilled' ? posts.value : []).map((post) => ({
+      post,
+      item: post,
+      path: '/posts/' + post.id,
+    })),
     ...(projects.status === 'fulfilled' ? projects.value : []).map((project) => ({
       item: project,
       type: 'Project',
       path: '/projects/' + project.id,
       name: project.owner.profile?.displayName,
+      authorId: project.ownerId,
+      avatarUrl: project.owner.profile?.avatarUrl,
       tags: project.roles.slice(0, 3).map(({ id, title }) => ({ id, name: title })),
     })),
     ...(opportunities.status === 'fulfilled' ? opportunities.value : []).map((opportunity) => ({
@@ -44,22 +60,28 @@ export default async function Dashboard({ searchParams }: PageProps<'/dashboard'
       type: 'Opportunity',
       path: '/opportunities/' + opportunity.id,
       name: opportunity.author.profile?.displayName,
+      authorId: opportunity.authorId,
+      avatarUrl: opportunity.author.profile?.avatarUrl,
       tags: opportunity.skills.slice(0, 3).map(({ skill }) => skill),
     })),
   ]
     .sort((a, b) => Date.parse(b.item.createdAt) - Date.parse(a.item.createdAt))
-    .slice(0, 8);
+    .slice(0, 16);
   const suggested =
     people.status === 'fulfilled'
       ? people.value.filter((person) => person.accountId !== account.id).slice(0, 3)
       : [];
-  const feedError = projects.status === 'rejected' || opportunities.status === 'rejected';
+  const feedError =
+    projects.status === 'rejected' ||
+    opportunities.status === 'rejected' ||
+    posts.status === 'rejected';
 
   return (
     <div className="community-home">
       <div className="min-w-0 space-y-4">
+        {ready && profile && <PostComposer profile={profile} />}
         <header className="member-panel community-panel space-y-3">
-          <h1>Home</h1>
+          <h1 className="sr-only">Home</h1>
           {ready ? (
             <nav aria-label="Publish" className="flex flex-wrap gap-x-5 gap-y-2">
               <Link className="site-link" href="/projects/new">
@@ -100,44 +122,71 @@ export default async function Dashboard({ searchParams }: PageProps<'/dashboard'
                 No updates to show.
               </p>
             )}
-            {feed.map(({ item, type, path, name, tags }) => (
-              <article className="member-panel community-panel space-y-3" key={path}>
-                <p className="feed-author">
-                  <strong>{name ?? 'DIU member'}</strong>
-                  <span>
-                    {type} ·{' '}
-                    <time dateTime={item.createdAt}>
-                      {createdDate.format(new Date(item.createdAt))}
-                    </time>
-                  </span>
-                </p>
-                <h2 className="wrap-anywhere text-lg font-semibold">
-                  <Link className="feed-title" href={path} prefetch={false}>
-                    {item.title}
-                  </Link>
-                </h2>
-                <p className="line-clamp-3 wrap-anywhere whitespace-pre-wrap text-sm">
-                  {item.description}
-                </p>
-                {tags.length > 0 && (
-                  <ul
-                    aria-label={type === 'Project' ? 'Project roles' : 'Opportunity skills'}
-                    className="flex flex-wrap gap-2"
-                  >
-                    {tags.map((tag) => (
-                      <li className="directory-tag" key={tag.id}>
-                        {tag.name}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            ))}
+            {feed.map((entry) => {
+              if ('post' in entry)
+                return <PostCard key={entry.path} post={entry.post} viewerId={account.id} />;
+              const { item, type, path, name, tags, authorId, avatarUrl } = entry;
+              return (
+                <article className="member-panel community-panel space-y-3" key={path}>
+                  <div className="flex items-center gap-3">
+                    <MemberAvatar name={name ?? 'DIU member'} src={avatarUrl} size={48} />
+                    <div className="feed-author">
+                      <Link
+                        className="font-semibold hover:underline"
+                        href={'/members/' + authorId}
+                        prefetch={false}
+                      >
+                        {name ?? 'DIU member'}
+                      </Link>
+                      <span>
+                        {type} ·{' '}
+                        <time dateTime={item.createdAt}>
+                          {createdDate.format(new Date(item.createdAt))}
+                        </time>
+                      </span>
+                    </div>
+                  </div>
+                  <h2 className="wrap-anywhere text-lg font-semibold">
+                    <Link className="feed-title" href={path} prefetch={false}>
+                      {item.title}
+                    </Link>
+                  </h2>
+                  <p className="line-clamp-3 wrap-anywhere whitespace-pre-wrap text-sm">
+                    {item.description}
+                  </p>
+                  {tags.length > 0 && (
+                    <ul
+                      aria-label={type === 'Project' ? 'Project roles' : 'Opportunity skills'}
+                      className="flex flex-wrap gap-2"
+                    >
+                      {tags.map((tag) => (
+                        <li className="directory-tag" key={tag.id}>
+                          {tag.name}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="border-t border-border pt-3 text-sm">
+                    <Link className="site-link" href={path} prefetch={false}>
+                      {type === 'Project' ? 'View project and join the team' : 'View opportunity'}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+            <Link className="site-link inline-block" href="/posts">
+              Browse all community posts
+            </Link>
           </section>
         )}
       </div>
       <aside aria-label="Member overview" className="min-w-0 space-y-4">
         <section className="member-panel community-panel space-y-2">
+          <MemberAvatar
+            name={profile?.displayName ?? 'Your account'}
+            src={profile?.avatarUrl}
+            size={72}
+          />
           <h2 className="wrap-anywhere font-semibold">{profile?.displayName ?? 'Your account'}</h2>
           <p className="wrap-anywhere text-sm text-muted-foreground">{account.email}</p>
           <Link className="site-link inline-block" href="/profile">
@@ -150,18 +199,7 @@ export default async function Dashboard({ searchParams }: PageProps<'/dashboard'
             <ul className="divide-y divide-border">
               {suggested.map((person) => (
                 <li className="flex items-start gap-3 py-2" key={person.accountId}>
-                  <span
-                    aria-hidden="true"
-                    className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-primary"
-                  >
-                    {person.displayName
-                      .trim()
-                      .split(/\s+/u)
-                      .slice(0, 2)
-                      .map((word) => Array.from(word)[0] ?? '')
-                      .join('')
-                      .toUpperCase()}
-                  </span>
+                  <MemberAvatar name={person.displayName} src={person.avatarUrl} size={40} />
                   <div className="min-w-0 space-y-1">
                     <Link
                       className="site-link wrap-anywhere"

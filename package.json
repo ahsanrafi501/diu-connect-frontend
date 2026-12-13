@@ -11,7 +11,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:demo": "node scripts/test-demo.mjs",
     "format": "prettier --write src scripts *.ts *.json eslint.config.mjs",
-    "format:check": "prettier --check src scripts *.ts *.json eslint.config.mjs"
+    "format:check": "prettier --check src scripts *.ts *.json eslint.config.mjs",
+    "test:pwa": "node scripts/test-pwa.mjs",
+    "pwa:icons": "node scripts/generate-pwa-icons.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

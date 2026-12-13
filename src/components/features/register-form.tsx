@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { apiMutation } from '@/lib/client-api';
 import { savePendingRegistration } from '@/lib/registration-state';
@@ -66,7 +67,7 @@ export function RegisterForm() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>
-        <Input
+        <PasswordInput
           aria-describedby="password-hint"
           autoComplete="new-password"
           className="h-11"
@@ -77,7 +78,6 @@ export function RegisterForm() {
           name="password"
           onChange={(event) => setPassword(event.target.value)}
           required
-          type="password"
           value={password}
         />
         <p className="text-sm text-muted-foreground" id="password-hint">
